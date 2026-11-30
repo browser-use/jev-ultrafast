@@ -187,7 +187,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "pillow", specifier = ">=11,<14" },
-    { name = "pytest", specifier = ">=8.4,<10" },
+    { name = "pytest", specifier = ">=9.0.3,<10" },
     { name = "ruff", specifier = ">=0.14,<1" },
 ]
 
