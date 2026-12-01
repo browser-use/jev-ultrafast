@@ -1,10 +1,15 @@
 import os
 import time
+
 import httpx
+
 from jev_ultrafast.demo import load_environment
 
 load_environment()
-key = os.environ.get("TEXT_MODEL_API_KEY")
+key = os.environ.get("TEXT_MODEL_API_KEY", "").strip()
+base = os.environ.get("TEXT_MODEL_BASE_URL", "").strip().rstrip("/")
+if not key or base != "https://openrouter.ai/api/v1":
+    raise SystemExit("Set an OpenRouter TEXT_MODEL_API_KEY and TEXT_MODEL_BASE_URL=https://openrouter.ai/api/v1.")
 
 models = [
     "meta-llama/llama-3.2-3b-instruct",
@@ -25,7 +30,7 @@ for m in models:
     t0 = time.perf_counter()
     try:
         r = client.post(
-            "https://openrouter.ai/api/v1/chat/completions",
+            base + "/chat/completions",
             headers={"Authorization": f"Bearer {key}"},
             json={
                 "model": m,

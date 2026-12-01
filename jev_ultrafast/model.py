@@ -25,6 +25,7 @@ def _fallback_getaddrinfo(host, port, *args, **kwargs):
 socket.getaddrinfo = _fallback_getaddrinfo
 
 CLIENT = httpx.Client(http2=True, timeout=25)
+GEMINI_COMPATIBLE_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
 
 
 def post_json(url, key, body):
@@ -93,12 +94,22 @@ def action_space(actions):
     return elements, targets, controls
 
 
-def choose_llm(operations, targets, state, goal, history):
-    key = os.environ.get("TEXT_MODEL_API_KEY") or os.environ.get("GEMINI_API_KEY")
+def _text_model_config():
+    base = os.environ.get("TEXT_MODEL_BASE_URL", "https://api.deepseek.com/v1").strip().rstrip("/")
+    model = os.environ.get("TEXT_MODEL", "").strip()
+    key = os.environ.get("TEXT_MODEL_API_KEY", "").strip()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key and gemini_key:
+        if base != GEMINI_COMPATIBLE_BASE or not model.startswith("gemini-"):
+            raise ValueError("GEMINI_API_KEY requires Google's Gemini endpoint and an explicit Gemini TEXT_MODEL.")
+        key = gemini_key
     if not key:
-        raise ValueError("Neither TYPESAFE_API_KEY nor TEXT_MODEL_API_KEY was provided.")
-    base = os.environ.get("TEXT_MODEL_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
-    model = os.environ.get("TEXT_MODEL", "deepseek-chat")
+        raise ValueError("Configure TEXT_MODEL_API_KEY before using a text model.")
+    return key, base, model or "deepseek-chat"
+
+
+def choose_llm(operations, targets, state, goal, history):
+    key, base, model = _text_model_config()
     if "api.deepseek.com/" in base:
         reasoning = {"thinking": {"type": "disabled"}}
     elif "generativelanguage.googleapis.com" in base:
@@ -274,13 +285,9 @@ def field_context(goal, action, page, history):
 
 
 def field_text(context):
-    key = os.environ.get("TEXT_MODEL_API_KEY") or os.environ.get("GEMINI_API_KEY")
-    if not key:
-        raise ValueError("TYPE_TEXT needs TEXT_MODEL_API_KEY; no text is hardcoded or guessed by the executor.")
-    base = os.environ.get("TEXT_MODEL_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
-    model = os.environ.get("TEXT_MODEL", "gemini-3.8-flash")
+    key, base, model = _text_model_config()
     started = time.perf_counter()
-    if "generativelanguage.googleapis.com" in base or model.startswith("gemini"):
+    if base == GEMINI_COMPATIBLE_BASE:
         for attempt in range(4):
             try:
                 from google import genai

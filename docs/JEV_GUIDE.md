@@ -55,13 +55,13 @@ TEXT_MODEL=gemini-3.8-flash
 TEXT_MODEL_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
 TEXT_MODEL_REASONING=none
 
-# Alias recognized by load_environment()
+# Alternative to TEXT_MODEL_API_KEY with the Google endpoint above
 GEMINI_API_KEY=AQ....
 ```
 
 ### Environment Loader
-[`load_environment()`](file:///c:/Users/oelhaddaji/Documents/GitHub/jev-ultrafast/jev_ultrafast/demo.py#L23-L33) checks `.env.local` first, then `.env`.
-If `GEMINI_API_KEY` is present and `TEXT_MODEL_API_KEY` is not, it automatically copies the key over and configures the default Google endpoint.
+[`load_environment()`](../jev_ultrafast/demo.py) checks `.env.local` first, then `.env`.
+If `TEXT_MODEL_API_KEY` is blank, the model accepts `GEMINI_API_KEY` only when `TEXT_MODEL_BASE_URL` is Google's Gemini endpoint and `TEXT_MODEL` is explicitly set to a Gemini model.
 
 ---
 
