@@ -1,10 +1,17 @@
 <img src="docs/banner.svg" alt="Jev Ultrafast · Browser Use × TypeSafe" width="100%" />
 
+> [!NOTE]
+> **Jev Ultrafast is now ultrafast mode in [Browser Use](https://github.com/browser-use/browser-use).** Same idea, built in: the agent acts on numbered page elements. Browser Use also handles long multi-step tasks.
+>
+> Python: `pip install browser-use`, then `Agent(task, mode='ultrafast')` (already the default on the `bu-fast` and `bu-ultrafast` models). Hosted: the `bu-ultrafast` model in Browser Use Cloud.
+>
+> This repo stays up as the original Browser Use × TypeSafe experiment.
+
 # Jev Ultrafast ⚡
 
 > [!IMPORTANT]
-> **The Browser Use Cloud waitlist is open.** Get early access to ultrafast browser agents in the cloud.
-> **[Join the waitlist →](https://browser-use.com/ultrafast?utm_source=github&utm_medium=readme&utm_campaign=jev-ultrafast)**
+> **BU Ultrafast, Browser Use Cloud's own hosted agent, is live on every plan.** Set `model: "bu-ultrafast"` to use it.
+> **[Learn more](https://browser-use.com/ultrafast?utm_source=github&utm_medium=readme&utm_campaign=jev-ultrafast)** · **[Open Browser Use Cloud](https://cloud.browser-use.com?utm_source=github&utm_medium=readme&utm_campaign=jev-ultrafast)**
 
 **A browser agent with a dynamic, indexed action space.**
 
@@ -50,7 +57,7 @@ Target questions are speculative. If the operation is `CLICK`, only `click_targe
 
 There are no site-specific action scripts or prepared field strings in the policy. The Flights example supplies a goal and independently verifies the outcome. The screenshot renderer adds labels afterward; it does not drive the browser.
 
-## Try it
+## Try the original demo
 
 ```bash
 git clone https://github.com/browser-use/jev-ultrafast.git
@@ -77,7 +84,7 @@ python -m uv run jev-cloud
 
 Open the local inspector, enter the same natural-language goal as usual, and start the run. This path uses `browser-use-sdk` to create one managed browser, connects the existing indexed Jev loop over CDP, and stops the daemon and managed browser on normal exit or interruption. Creation is never retried after an ambiguous failure. The browser has a 15-minute server timeout and its managed proxy is disabled by default to limit cost. Browser Infrastructure does not accept the hosted-agent `model` or `max_cost_usd` options—`gpt-5.6-luna` and the $1 cap apply only to hosted agent runs. Tests use mocks and never call the paid API.
 
-## Use the library
+## Use the original library
 
 ```python
 from jev_ultrafast import Agent

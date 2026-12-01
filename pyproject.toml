@@ -6,7 +6,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
-    "browser-harness==0.1.13",
+    "browser-harness==0.1.13.1",
     "httpx[http2]>=0.28,<1",
     "google-genai>=2.24.0",
     "browser-use-sdk>=3.11.3",
@@ -21,7 +21,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [dependency-groups]
-dev = ["pytest>=8.4,<9", "ruff>=0.14,<1", "pillow>=11,<13"]
+dev = ["pytest>=8.4,<9", "ruff>=0.14,<1", "pillow>=11,<14"]
 
 [tool.ruff]
 line-length = 120
