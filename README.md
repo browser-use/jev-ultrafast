@@ -93,7 +93,7 @@ Run with `uv run --env-file .env python your_script.py`. The same policy can run
 ```bash
 uv run --env-file .env python examples/run.py \
   --url https://en.wikipedia.org/wiki/Main_Page \
-  --goal 'Find and open the Wikipedia article about Gödel’s incompleteness theorems.'
+    --goal "Find and open the Wikipedia article about Gödel's incompleteness theorems."
 ```
 
 `uv run --env-file .env python examples/flights.py --keep-open` performs the flight search, checks the actual route/date/results, and saves its trace. It does not select or book a flight.
