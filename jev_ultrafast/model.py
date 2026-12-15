@@ -10,12 +10,13 @@ import httpx
 from .questions import NEXT_ACTION, TARGET, TEXT_VALUE
 
 CLIENT = httpx.Client(http2=True, timeout=25)
+TYPESAFE_URL = "https://api.typesafe.ai/v1"
 
 
 def post_json(url, key, body):
     for attempt in range(3):
         try:
-            response = CLIENT.post(url, json=body, headers={"Authorization": f"Bearer {key}"})
+            response = CLIENT.post(url, json=body, headers={"Authorization": f"Bearer {key}"} if key else {})
         except httpx.HTTPError:
             raise RuntimeError("Model connection failed; no action executed.") from None
         if response.status_code in {429, 529, 503} and attempt < 2:
@@ -116,7 +117,10 @@ def choose(state, goal, history):
         "questions": questions,
     }
     started = time.perf_counter()
-    result = post_json("https://api.typesafe.ai/v1/systemone", os.environ["TYPESAFE_API_KEY"], body)
+    base = os.environ.get("TYPESAFE_BASE_URL", TYPESAFE_URL).rstrip("/")
+    # A compatible self-hosted server (TYPESAFE_BASE_URL) may need no key; TypeSafe's API always does.
+    key = os.environ["TYPESAFE_API_KEY"] if base == TYPESAFE_URL else os.environ.get("TYPESAFE_API_KEY", "")
+    result = post_json(base + "/systemone", key, body)
     operation_answer = validate_choice(result["answers"].get("operation", {}), operations)
     operation = operation_answer["choice"]
     target = None

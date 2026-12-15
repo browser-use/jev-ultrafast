@@ -318,3 +318,35 @@ def test_navigation_during_prediction_reobserves_without_action(runner):
     assert runner.state["status"] == "ready"
     assert runner.state["decision"] is None
     runner.state["browser"].act.assert_not_called()
+
+
+def test_self_hosted_url_needs_no_key(monkeypatch):
+    calls = []
+
+    def post(url, key, body):
+        calls.append((url, key))
+        return {"model": "test", "answers": {
+            "operation": choice(body["questions"]["operation"]["criteria"], "CLICK"),
+            "click_target": choice(body["questions"]["click_target"]["criteria"], "1"),
+        }}
+
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
+    monkeypatch.setenv("TYPESAFE_BASE_URL", "http://127.0.0.1:8146/v1/")
+    monkeypatch.setattr(model, "post_json", post)
+    model.choose(page(), "Find a book", [])
+    assert calls == [("http://127.0.0.1:8146/v1/systemone", "")]
+
+
+def test_typesafe_api_still_requires_its_key(monkeypatch):
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
+    monkeypatch.delenv("TYPESAFE_BASE_URL", raising=False)
+    monkeypatch.setattr(model, "post_json", Mock())
+    with pytest.raises(KeyError):
+        model.choose(page(), "Find a book", [])
+
+
+def test_no_authorization_header_without_a_key(monkeypatch):
+    sent = Mock(return_value=Mock(status_code=200, is_error=False, json=lambda: {"ok": True}))
+    monkeypatch.setattr(model.CLIENT, "post", sent)
+    assert model.post_json("http://127.0.0.1:8146/v1/systemone", "", {}) == {"ok": True}
+    assert sent.call_args.kwargs["headers"] == {}
