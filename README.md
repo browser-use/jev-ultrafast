@@ -74,6 +74,21 @@ Chrome connects through [Browser Harness](https://github.com/browser-use/browser
 
 `TEXT_MODEL_API_KEY` is an OpenRouter key in the example configuration. The current demo uses `inception/mercury-2.5` with reasoning disabled. Gemini, GLM, and DeepSeek can also use the OpenAI-compatible text helper; configure the appropriate model, endpoint, and reasoning setting.
 
+## Self-hosted decision model
+
+TypeSafe's API can be replaced by any compatible server (same `POST /systemone` request and response). Set
+`TYPESAFE_BASE_URL`; the API key is then optional. For example, with the open-weights
+[Decido-Web 3 Fast](https://huggingface.co/decido-ai/decido-web-3-fast) (NVIDIA GPU, or a Mac via GGUF):
+
+```bash
+pip install "decido-ai[server]"
+decido serve decido-ai/decido-web-3-fast --port 8146
+TYPESAFE_BASE_URL=http://127.0.0.1:8146/v1 uv run jev
+```
+
+The text helper can be local too: point `TEXT_MODEL_BASE_URL` at any OpenAI-compatible server (llama.cpp, vLLM, Ollama)
+and set `TEXT_MODEL_API_KEY` to any non-empty value.
+
 ## Use the original library
 
 ```python
